@@ -90,13 +90,16 @@ def get_fold(x, t, folds, k, valid_frac=0.2, seed=0):
     n_valid = int(valid_frac * len(shuffled))
     valid_idx, fit_idx = shuffled[:n_valid], shuffled[n_valid:]
 
-    # standardize using statistics from the training rows only
+    # standardize using fit rows only
     x_train, x_valid, x_test = standardize(x[fit_idx], x[valid_idx], x[test_idx])
 
     return {
         "x_train": x_train, "t_train": t[fit_idx],
         "x_valid": x_valid, "t_valid": t[valid_idx],
         "x_test": x_test, "t_test": t[test_idx],
+        "x_train_raw": x[fit_idx], "x_valid_raw": x[valid_idx],
+        "x_test_raw": x[test_idx],
+        "fit_idx": fit_idx, "valid_idx": valid_idx, "test_idx": test_idx,
     }
 
 # testing
