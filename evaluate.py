@@ -1,5 +1,5 @@
 import numpy as np
-from scipy.stats import norm
+from scipy.stats import norm, t as student_t
 
 
 def gaussian_loglik(t, mean, var):
@@ -40,6 +40,64 @@ def discretized_loglik(t, mean, var, min_score=0, max_score=10, eps=1e-12):
     p_true = probs[np.arange(len(idx)), idx]
 
     # floor at eps to avoid log(0) for extremely unlikely scores
+    return np.mean(np.log(np.maximum(p_true, eps)))
+
+
+def student_t_loglik(t, mean, scale, nu):
+    """Average Student-t log density of true scores t."""
+    return np.mean(student_t.logpdf(
+        t,
+        df=nu,
+        loc=mean,
+        scale=scale,
+    ))
+
+
+def student_t_discretized_probs(
+    mean,
+    scale,
+    nu,
+    min_score=0,
+    max_score=10,
+):
+    """Turn each predictive Student-t into probabilities over integer scores."""
+    scores = np.arange(min_score, max_score + 1)
+    lower = scores - 0.5
+    upper = scores + 0.5
+    lower[0] = -np.inf
+    upper[-1] = np.inf
+
+    m = np.asarray(mean)[:, None]
+    s = np.asarray(scale)
+    if s.ndim == 0:
+        s = np.full(len(mean), float(s))
+    s = s[:, None]
+
+    return (
+        student_t.cdf((upper - m) / s, df=nu)
+        - student_t.cdf((lower - m) / s, df=nu)
+    )
+
+
+def student_t_discretized_loglik(
+    t_true,
+    mean,
+    scale,
+    nu,
+    min_score=0,
+    max_score=10,
+    eps=1e-12,
+):
+    """Average log probability of true integer scores under a Student-t."""
+    probs = student_t_discretized_probs(
+        mean,
+        scale,
+        nu,
+        min_score,
+        max_score,
+    )
+    idx = (np.asarray(t_true) - min_score).astype(int)
+    p_true = probs[np.arange(len(idx)), idx]
     return np.mean(np.log(np.maximum(p_true, eps)))
 
 # testing
