@@ -155,7 +155,7 @@ def per_score_comparison(predictions, baseline_predictions):
 if __name__ == "__main__":
     x, t, names = load_wine("winequality-white.csv")
     folds = make_folds(len(t), K=5, seed=0)
-    alpha_vs = np.logspace(-3, 3, 13)
+    alpha_vs = np.logspace(-3, 6, 19)
 
     baseline = pd.read_csv("results/baseline.csv")
     if len(baseline) != len(folds):

@@ -24,9 +24,20 @@ the baseline solution) in `HeteroscedasticLinearRegressionMAPEstimator.py`;
 run that file directly to check the gradient and recover a synthetic model.
 
 Each fold reuses the baseline's selected `alpha`, tunes `alpha_v` over
-`10^-3 ... 10^3` on the recorded validation split, then refits on the full
-outer training fold. The script verifies its splits against
+`10^-3 ... 10^6` (19 half-decade steps) on the recorded validation split, then
+refits on the full outer training fold. The script verifies its splits against
 `results/fold_assignments.csv`. Outputs under `results/`:
+
+**Caveat: `alpha_v` grid change.** The grid originally stopped at `10^3`, and
+fold 4 selected that boundary value while validation log likelihood was still
+improving. The grid was widened to `10^6` so every fold's choice lies inside the
+grid. Folds 0-3 are unchanged. Fold 4 now selects `alpha_v ~ 3162`, but its
+validation curve is nearly flat above `10^3`, so this choice is weakly
+determined. The stronger prior narrows fold 4's predicted variance range and
+raises its test NLL from 1.0806 to 1.0864, which still beats the baseline's
+1.0948. Across folds, the mean paired NLL difference from the baseline moves
+from -0.0100 to -0.0088 (discretized: -0.0107 to -0.0096). The heteroscedastic
+model still wins on 4 of 5 folds. The committed results use the widened grid.
 
 - `heteroscedastic.csv`: per-fold hyperparameters, predictive variance range, and test (discretized) NLL
 - `heteroscedastic_comparison.csv`: paired per-fold differences from the baseline
